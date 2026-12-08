@@ -1,0 +1,495 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Sam's Life OS｜個人與家庭總指揮中心</title>
+  <style>
+    :root {
+      --bg: #f3f6fb;
+      --surface: #ffffff;
+      --surface-alt: #f8fafc;
+      --border: #e2e8f0;
+      --text: #0f172a;
+      --muted: #475569;
+      --primary: #2563eb;
+      --primary-soft: #eff6ff;
+      --primary-text: #ffffff;
+      --success: #059669;
+      --success-soft: #ecfdf5;
+      --warning: #d97706;
+      --warning-soft: #fffbeb;
+      --danger: #dc2626;
+      --shadow: 0 2px 12px rgba(15, 23, 42, 0.05);
+    }
+    [data-theme="dark"] {
+      --bg: #0b1120;
+      --surface: #111827;
+      --surface-alt: #1e293b;
+      --border: #334155;
+      --text: #f1f5f9;
+      --muted: #94a3b8;
+      --primary: #3b82f6;
+      --primary-soft: rgba(59, 130, 246, 0.16);
+      --primary-text: #ffffff;
+      --success: #34d399;
+      --success-soft: rgba(52, 211, 153, 0.14);
+      --warning: #fbbf24;
+      --warning-soft: rgba(251, 191, 36, 0.14);
+      --danger: #f87171;
+      --shadow: 0 4px 16px rgba(0, 0, 0, 0.35);
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      padding: 18px 14px 42px;
+      background: var(--bg);
+      color: var(--text);
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "Microsoft JhengHei", "PingFang TC", "Noto Sans TC", sans-serif;
+      font-size: 14px;
+      line-height: 1.6;
+    }
+    .container { max-width: 1100px; margin: 0 auto; display: flex; flex-direction: column; gap: 16px; }
+    .card {
+      background: var(--surface); border: 1px solid var(--border);
+      border-radius: 14px; padding: 18px; box-shadow: var(--shadow);
+    }
+    .header-row { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 12px; }
+    h1 { margin: 0; font-size: 20px; line-height: 1.3; }
+    h2 { margin: 0 0 12px; font-size: 15px; line-height: 1.4; }
+    p { margin: 0; }
+    .muted { color: var(--muted); font-size: 12px; }
+    .badge {
+      display: inline-block; padding: 2px 9px; border-radius: 999px;
+      font-size: 12px; font-weight: 600; background: var(--primary-soft); color: var(--primary);
+    }
+    .badge-success { background: var(--success-soft); color: var(--success); }
+    .badge-warning { background: var(--warning-soft); color: var(--warning); }
+
+    .actions { display: flex; flex-wrap: wrap; gap: 8px; }
+    .btn {
+      appearance: none; border: 1px solid var(--border); background: var(--surface-alt);
+      color: var(--text); padding: 6px 12px; border-radius: 8px; font-size: 12px;
+      font-weight: 600; cursor: pointer; display: inline-flex; align-items: center; gap: 4px;
+    }
+    .btn:hover { border-color: var(--primary); }
+    .btn-primary { background: var(--primary); color: var(--primary-text); border-color: var(--primary); }
+    .btn-danger { color: var(--danger); }
+
+    .filter-bar { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 10px; margin-bottom: 12px; }
+    .pills { display: flex; flex-wrap: wrap; gap: 6px; }
+    .pill-btn {
+      border: 1px solid var(--border); background: var(--surface-alt); color: var(--text);
+      padding: 6px 12px; border-radius: 999px; font-size: 12px; font-weight: 600; cursor: pointer;
+    }
+    .pill-btn[data-active="true"] { background: var(--primary); color: var(--primary-text); border-color: var(--primary); }
+
+    .link-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; }
+    .link-card {
+      background: var(--surface-alt); border: 1px solid var(--border); border-radius: 12px;
+      padding: 14px; display: flex; flex-direction: column; justify-content: space-between; gap: 10px;
+      transition: border-color 0.15s;
+    }
+    .link-card:hover { border-color: var(--primary); }
+    .link-head { display: flex; justify-content: space-between; align-items: flex-start; gap: 8px; }
+    .link-title { font-size: 14px; font-weight: 700; color: var(--text); margin: 4px 0 3px; }
+    .link-foot { display: flex; justify-content: space-between; align-items: center; gap: 6px; pt: 4px; }
+    .open-link {
+      text-decoration: none; font-size: 12px; font-weight: 600; color: var(--primary);
+      display: inline-flex; align-items: center; gap: 4px;
+    }
+    .open-link:hover { text-decoration: underline; }
+    .icon-btn {
+      background: transparent; border: none; color: var(--muted); cursor: pointer;
+      font-size: 12px; padding: 3px 6px; border-radius: 6px;
+    }
+    .icon-btn:hover { background: var(--surface); color: var(--text); }
+
+    .bottom-grid { display: grid; grid-template-columns: 7fr 5fr; gap: 16px; }
+    .todo-add { display: flex; gap: 8px; margin-bottom: 10px; }
+    .input {
+      width: 100%; padding: 8px 10px; border-radius: 8px; border: 1px solid var(--border);
+      background: var(--surface-alt); color: var(--text); font-size: 13px; font-family: inherit;
+    }
+    .input:focus { outline: none; border-color: var(--primary); }
+    textarea.input { min-height: 210px; resize: vertical; line-height: 1.6; }
+
+    .todo-list { display: flex; flex-direction: column; gap: 7px; }
+    .todo-item {
+      display: flex; align-items: flex-start; justify-content: space-between; gap: 8px;
+      background: var(--surface-alt); border: 1px solid var(--border); border-radius: 9px; padding: 9px 11px;
+    }
+    .todo-left { display: flex; align-items: flex-start; gap: 8px; cursor: pointer; flex: 1; }
+    .todo-left input { margin-top: 3px; accent-color: var(--primary); cursor: pointer; }
+    .done-text { text-decoration: line-through; color: var(--muted); }
+
+    /* Modal */
+    .modal-backdrop {
+      position: fixed; inset: 0; background: rgba(0,0,0,0.45);
+      display: flex; align-items: center; justify-content: center; padding: 16px; z-index: 50;
+    }
+    .modal {
+      background: var(--surface); border: 1px solid var(--border); border-radius: 14px;
+      padding: 20px; width: 100%; max-width: 440px; display: flex; flex-direction: column; gap: 12px;
+      box-shadow: 0 12px 32px rgba(0,0,0,0.25);
+    }
+    .field { display: flex; flex-direction: column; gap: 4px; }
+    .field label { font-size: 12px; font-weight: 600; color: var(--muted); }
+    .hidden { display: none !important; }
+    footer { text-align: center; font-size: 12px; color: var(--muted); }
+
+    @media (max-width: 860px) {
+      .link-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .bottom-grid { grid-template-columns: 1fr; }
+    }
+    @media (max-width: 560px) {
+      .link-grid { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <!-- Header -->
+    <header class="card">
+      <div class="header-row">
+        <div>
+          <div style="display:flex; flex-wrap:wrap; align-items:center; gap:8px; margin-bottom:4px;">
+            <span class="badge badge-success">Sam's Life OS</span>
+            <span id="clock-line" class="muted"></span>
+          </div>
+          <h1>🧭 Sam 個人與家庭總指揮中心</h1>
+          <p class="muted">投資研究 · 家庭財務 · 父親健康照護 · 2027 竹東行動｜所有個人編輯皆只存於本機瀏覽器，絕不外洩</p>
+        </div>
+        <div class="actions">
+          <button type="button" id="add-card-btn" class="btn btn-primary">＋ 新增入口卡片</button>
+          <button type="button" id="export-btn" class="btn">💾 匯出備份</button>
+          <button type="button" id="import-btn" class="btn">📂 匯入還原</button>
+          <input type="file" id="import-file" accept=".json" class="hidden" />
+          <button type="button" id="theme-toggle" class="btn">🌙 深色</button>
+        </div>
+      </div>
+    </header>
+
+    <!-- Command Center Cards -->
+    <section class="card">
+      <div class="filter-bar">
+        <div class="pills" id="cat-pills">
+          <button type="button" data-cat="all" class="pill-btn">✨ 全部入口</button>
+          <button type="button" data-cat="invest" class="pill-btn">📈 投資研究</button>
+          <button type="button" data-cat="finance" class="pill-btn">💰 家庭財務</button>
+          <button type="button" data-cat="health" class="pill-btn">❤️ 健康照護</button>
+          <button type="button" data-cat="brand" class="pill-btn">🚀 品牌與工具</button>
+        </div>
+        <span class="muted">點卡片上的 ✏️ 可隨時免寫程式修改網址！</span>
+      </div>
+      <div id="link-grid" class="link-grid"></div>
+    </section>
+
+    <!-- Bottom 2-Column: Action Checklist + Private Scratchpad -->
+    <div class="bottom-grid">
+      <section class="card">
+        <div class="header-row" style="margin-bottom:10px;">
+          <h2 style="margin:0;">📅 2027 竹東推進 ＆ 日常行動清單</h2>
+          <span id="todo-prog" class="badge">0 / 0</span>
+        </div>
+        <div class="todo-add">
+          <input type="text" id="todo-input" class="input" placeholder="新增待辦事項（例如：整理父親下週回診問題）按 Enter 加入..." />
+          <button type="button" id="todo-add-btn" class="btn btn-primary" style="white-space:nowrap;">加入</button>
+        </div>
+        <div id="todo-list" class="todo-list"></div>
+      </section>
+
+      <section class="card">
+        <div class="header-row" style="margin-bottom:10px;">
+          <h2 style="margin:0;">📝 私人快速備忘錄（自動儲存）</h2>
+          <span id="memo-status" class="muted">僅存本機瀏覽器</span>
+        </div>
+        <textarea id="memo-area" class="input" placeholder="隨手記下：&#10;• 投資觀察靈感（例如日月光法說會日期）&#10;• 87 歲父親就醫／用藥／長照 1966 紀錄&#10;• 竹東商圈觀察與顧問案點子"></textarea>
+      </section>
+    </div>
+
+    <footer>
+      🔒 隱私保護模式：你新增的網址、待辦與備忘錄僅保存在目前裝置的瀏覽器中；換手機或電腦時請點右上角「💾 匯出備份 / 📂 匯入還原」同步！
+    </footer>
+  </div>
+
+  <!-- Add / Edit Link Modal -->
+  <div id="modal-bg" class="modal-backdrop hidden">
+    <div class="modal">
+      <h2 id="modal-title" style="margin:0;">新增入口卡片</h2>
+      <div class="field">
+        <label>卡片標題</label>
+        <input id="f-title" class="input" placeholder="例如：Lu-invest 資產視圖" />
+      </div>
+      <div class="field">
+        <label>分類</label>
+        <select id="f-cat" class="input">
+          <option value="invest">📈 投資研究</option>
+          <option value="finance">💰 家庭財務</option>
+          <option value="health">❤️ 健康照護</option>
+          <option value="brand">🚀 品牌與工具</option>
+        </select>
+      </div>
+      <div class="field">
+        <label>網址（https://...）</label>
+        <input id="f-url" class="input" placeholder="https://cigarlukao.github.io/..." />
+      </div>
+      <div class="field">
+        <label>一句話說明</label>
+        <input id="f-desc" class="input" placeholder="方便提醒自己這張卡片做什麼用" />
+      </div>
+      <div class="actions" style="justify-content:flex-end; margin-top:4px;">
+        <button type="button" id="modal-cancel" class="btn">取消</button>
+        <button type="button" id="modal-save" class="btn btn-primary">儲存卡片</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const CAT_LABELS = {
+      invest: '📈 投資研究',
+      finance: '💰 家庭財務',
+      health: '❤️ 健康照護',
+      brand: '🚀 品牌與工具'
+    };
+
+    const DEFAULT_LINKS = [
+      { id: 'l1', cat: 'invest', title: '日月光 CPO × AI ASIC 互動報告', url: 'https://cigarlukao.github.io/ase-cpo-report/', desc: '已上線！聯發科 × Ayar Labs × 日月光 3711 產業深度報告' },
+      { id: 'l2', cat: 'finance', title: '家庭共同基金 ＆ Lu-invest 入口', url: 'https://github.com/cigarlukao', desc: '點 ✏️ 可換成你剛發佈的理財／共同基金專屬網址' },
+      { id: 'l3', cat: 'health', title: 'Google Drive 健康與雲端檔案總庫', url: 'https://drive.google.com/', desc: '血壓紀錄、回診一頁式提要、01～05 分類資料夾（需本人登入）' },
+      { id: 'l4', cat: 'brand', title: 'Sam 2027 個人品牌與作品集', url: 'https://cigarlukao.github.io/sam-2027-portfolio/', desc: '上傳 GitHub Pages 後點 ✏️ 確認網址即可一鍵展示' },
+      { id: 'l5', cat: 'health', title: '2027 竹東移居與照護策略報告', url: 'https://cigarlukao.github.io/zhutong-2027-plan/', desc: '竹東 4 大賽道、1966 長照資源與 55+ 補助總覽' },
+      { id: 'l6', cat: 'invest', title: 'Gemini Notebook 雲端知識庫', url: 'https://notebook.google.com/', desc: '彙整產業報導、家庭協議與長文研究來源' },
+      { id: 'l7', cat: 'brand', title: 'Antigravity 遠端控制台', url: 'https://antigravity.google/', desc: '外出用手機連回筆電操作 AI 幕僚與自動化排程' }
+    ];
+
+    const DEFAULT_TODOS = [
+      { id: 't1', text: '把「Sam 2027 作品集」與「竹東策略報告」上傳 GitHub Pages', done: false },
+      { id: 't2', text: '跟家人分享 2027 竹東照護報告，討論父親照顧分工共識', done: false },
+      { id: 't3', text: '2027 Q1 搬回竹東第一週：撥打 1966 申請父親長照評估', done: false },
+      { id: 't4', text: '預約拜訪竹北「桃竹苗銀髮人才資源中心（03-558-3456）」', done: false },
+      { id: 't5', text: '每週檢視一次投資自選股與「Antigravity 更新雷達」通知', done: false }
+    ];
+
+    function loadJSON(key, fallback) {
+      try {
+        const raw = localStorage.getItem(key);
+        return raw ? JSON.parse(raw) : fallback;
+      } catch (e) { return fallback; }
+    }
+    function saveJSON(key, val) {
+      try { localStorage.setItem(key, JSON.stringify(val)); } catch (e) {}
+    }
+
+    let links = loadJSON('sam_os_links_v1', DEFAULT_LINKS);
+    let todos = loadJSON('sam_os_todos_v1', DEFAULT_TODOS);
+    let currentCat = 'all';
+    let editingId = null;
+
+    // Clock
+    function updateClock() {
+      const now = new Date();
+      const s = now.toLocaleString('zh-TW', { year:'numeric', month:'2-digit', day:'2-digit', weekday:'short', hour:'2-digit', minute:'2-digit' });
+      document.getElementById('clock-line').textContent = s;
+    }
+    updateClock();
+    setInterval(updateClock, 30000);
+
+    // Theme
+    const themeBtn = document.getElementById('theme-toggle');
+    function setTheme(t) {
+      document.documentElement.setAttribute('data-theme', t);
+      themeBtn.textContent = t === 'dark' ? '☀️ 淺色' : '🌙 深色';
+      try { localStorage.setItem('sam_os_theme', t); } catch (e) {}
+    }
+    themeBtn.addEventListener('click', () => setTheme((document.documentElement.getAttribute('data-theme') || 'light') === 'dark' ? 'light' : 'dark'));
+    try { if (localStorage.getItem('sam_os_theme') === 'dark') setTheme('dark'); } catch (e) {}
+
+    // Render Links
+    const gridEl = document.getElementById('link-grid');
+    const pills = document.querySelectorAll('.pill-btn');
+
+    function renderLinks() {
+      pills.forEach(p => p.setAttribute('data-active', p.dataset.cat === currentCat ? 'true' : 'false'));
+      const filtered = currentCat === 'all' ? links : links.filter(l => l.cat === currentCat);
+      if (!filtered.length) {
+        gridEl.innerHTML = '<div class="muted" style="padding:12px;">這個分類還沒有卡片，點右上角「＋ 新增入口卡片」即可加入！</div>';
+        return;
+      }
+      gridEl.innerHTML = filtered.map(item => `
+        <div class="link-card">
+          <div>
+            <div class="link-head">
+              <span class="badge">${CAT_LABELS[item.cat] || '常用'}</span>
+              <div>
+                <button type="button" class="icon-btn" data-edit="${item.id}" title="編輯">✏️</button>
+                <button type="button" class="icon-btn" data-del="${item.id}" title="刪除">🗑️</button>
+              </div>
+            </div>
+            <div class="link-title">${escapeHtml(item.title)}</div>
+            <p class="muted">${escapeHtml(item.desc || '')}</p>
+          </div>
+          <div class="link-foot">
+            <a href="${escapeAttr(item.url)}" target="_blank" rel="noopener noreferrer" class="open-link">前往開啟 ↗</a>
+          </div>
+        </div>
+      `).join('');
+
+      gridEl.querySelectorAll('[data-edit]').forEach(b => b.addEventListener('click', () => openModal(b.dataset.edit)));
+      gridEl.querySelectorAll('[data-del]').forEach(b => b.addEventListener('click', () => {
+        if (confirm('確定要移除這張入口卡片嗎？')) {
+          links = links.filter(x => x.id !== b.dataset.del);
+          saveJSON('sam_os_links_v1', links);
+          renderLinks();
+        }
+      }));
+    }
+
+    function escapeHtml(s) {
+      return String(s).replace(/[&<>"']/g, m => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m]));
+    }
+    function escapeAttr(s) {
+      const trimmed = String(s || '').trim();
+      return /^https?:\/\//i.test(trimmed) ? escapeHtml(trimmed) : '#';
+    }
+
+    pills.forEach(p => p.addEventListener('click', () => { currentCat = p.dataset.cat; renderLinks(); }));
+    renderLinks();
+
+    // Modal Add/Edit
+    const modalBg = document.getElementById('modal-bg');
+    const fTitle = document.getElementById('f-title');
+    const fCat = document.getElementById('f-cat');
+    const fUrl = document.getElementById('f-url');
+    const fDesc = document.getElementById('f-desc');
+
+    function openModal(id = null) {
+      editingId = id;
+      if (id) {
+        const item = links.find(x => x.id === id);
+        if (!item) return;
+        document.getElementById('modal-title').textContent = '編輯入口卡片';
+        fTitle.value = item.title;
+        fCat.value = item.cat;
+        fUrl.value = item.url;
+        fDesc.value = item.desc || '';
+      } else {
+        document.getElementById('modal-title').textContent = '新增入口卡片';
+        fTitle.value = '';
+        fCat.value = currentCat === 'all' ? 'invest' : currentCat;
+        fUrl.value = 'https://';
+        fDesc.value = '';
+      }
+      modalBg.classList.remove('hidden');
+      fTitle.focus();
+    }
+    function closeModal() { modalBg.classList.add('hidden'); editingId = null; }
+
+    document.getElementById('add-card-btn').addEventListener('click', () => openModal(null));
+    document.getElementById('modal-cancel').addEventListener('click', closeModal);
+    modalBg.addEventListener('click', e => { if (e.target === modalBg) closeModal(); });
+
+    document.getElementById('modal-save').addEventListener('click', () => {
+      const title = fTitle.value.trim();
+      const url = fUrl.value.trim();
+      if (!title) { alert('請填寫卡片標題'); return; }
+      if (editingId) {
+        links = links.map(x => x.id === editingId ? { ...x, title, cat: fCat.value, url, desc: fDesc.value.trim() } : x);
+      } else {
+        links.unshift({ id: 'l_' + Date.now(), title, cat: fCat.value, url, desc: fDesc.value.trim() });
+      }
+      saveJSON('sam_os_links_v1', links);
+      closeModal();
+      renderLinks();
+    });
+
+    // Todos
+    const todoListEl = document.getElementById('todo-list');
+    const todoInput = document.getElementById('todo-input');
+    const todoProg = document.getElementById('todo-prog');
+
+    function renderTodos() {
+      const doneCount = todos.filter(t => t.done).length;
+      todoProg.textContent = `已完成 ${doneCount} / ${todos.length}`;
+      todoListEl.innerHTML = todos.map(t => `
+        <div class="todo-item">
+          <label class="todo-left">
+            <input type="checkbox" data-tid="${t.id}" ${t.done ? 'checked' : ''} />
+            <span style="font-size:13px;" class="${t.done ? 'done-text' : ''}">${escapeHtml(t.text)}</span>
+          </label>
+          <button type="button" class="icon-btn" data-tdel="${t.id}" title="刪除">✕</button>
+        </div>
+      `).join('');
+
+      todoListEl.querySelectorAll('[data-tid]').forEach(cb => cb.addEventListener('change', e => {
+        todos = todos.map(t => t.id === e.target.dataset.tid ? { ...t, done: e.target.checked } : t);
+        saveJSON('sam_os_todos_v1', todos);
+        renderTodos();
+      }));
+      todoListEl.querySelectorAll('[data-tdel]').forEach(btn => btn.addEventListener('click', () => {
+        todos = todos.filter(t => t.id !== btn.dataset.tdel);
+        saveJSON('sam_os_todos_v1', todos);
+        renderTodos();
+      }));
+    }
+
+    function addTodo() {
+      const text = todoInput.value.trim();
+      if (!text) return;
+      todos.unshift({ id: 't_' + Date.now(), text, done: false });
+      todoInput.value = '';
+      saveJSON('sam_os_todos_v1', todos);
+      renderTodos();
+    }
+    document.getElementById('todo-add-btn').addEventListener('click', addTodo);
+    todoInput.addEventListener('keydown', e => { if (e.key === 'Enter') addTodo(); });
+    renderTodos();
+
+    // Memo auto-save
+    const memoEl = document.getElementById('memo-area');
+    const memoStatus = document.getElementById('memo-status');
+    try { memoEl.value = localStorage.getItem('sam_os_memo_v1') || ''; } catch (e) {}
+    memoEl.addEventListener('input', () => {
+      try {
+        localStorage.setItem('sam_os_memo_v1', memoEl.value);
+        memoStatus.textContent = '已自動儲存 ✓';
+      } catch (e) {}
+    });
+
+    // Export / Import Backup
+    document.getElementById('export-btn').addEventListener('click', () => {
+      const data = { links, todos, memo: memoEl.value, exportedAt: new Date().toISOString() };
+      const blob = new Blob([JSON.stringify(data, null, 2)], { type: 'application/json' });
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(blob);
+      a.download = 'sam-life-os-backup.json';
+      a.click();
+    });
+
+    const importFile = document.getElementById('import-file');
+    document.getElementById('import-btn').addEventListener('click', () => importFile.click());
+    importFile.addEventListener('change', e => {
+      const file = e.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = ev => {
+        try {
+          const parsed = JSON.parse(ev.target.result);
+          if (Array.isArray(parsed.links)) links = parsed.links;
+          if (Array.isArray(parsed.todos)) todos = parsed.todos;
+          if (typeof parsed.memo === 'string') memoEl.value = parsed.memo;
+          saveJSON('sam_os_links_v1', links);
+          saveJSON('sam_os_todos_v1', todos);
+          try { localStorage.setItem('sam_os_memo_v1', memoEl.value); } catch (err) {}
+          renderLinks();
+          renderTodos();
+          alert('備份還原成功！');
+        } catch (err) {
+          alert('檔案格式不正確，請選擇由本頁匯出的 JSON 備份檔。');
+        }
+      };
+      reader.readAsText(file);
+    });
+  </script>
+</body>
+</html>
